@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마이 커스텀 토스트 키오스크</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 상태 안내용 토스트 알림 (입력 오류 등) -->
+  <div id="toast-alert" class="toast-alert hidden"></div>
+
+  <header class="header">
+    <div class="header-inner">
+      <h1>🍞 마이 커스텀 토스트</h1>
+      <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="order">주문하기</button>
+        <button class="tab-btn" data-tab="stats">판매 통계</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 1. 주문하기 화면 -->
+  <main id="order-section" class="container">
+    <!-- 왼쪽: 재료 선택 영역 -->
+    <section class="menu-area">
+      <div class="category-box">
+        <h2>1. 빵 선택 <span class="badge required">필수 (1개)</span></h2>
+        <div class="option-grid" id="bread-options">
+          <button class="option-btn" data-category="bread" data-name="식빵" data-price="2000">식빵<br><span>2,000원</span></button>
+          <button class="option-btn" data-category="bread" data-name="브리오슈" data-price="2500">브리오슈<br><span>2,500원</span></button>
+          <button class="option-btn" data-category="bread" data-name="호밀빵" data-price="2300">호밀빵<br><span>2,300원</span></button>
+        </div>
+      </div>
+
+      <div class="category-box">
+        <h2>2. 토핑 선택 <span class="badge">다중 선택</span></h2>
+        <div class="option-grid" id="topping-options">
+          <button class="option-btn" data-category="topping" data-name="에그스크램블" data-price="1000">에그스크램블<br><span>+1,000원</span></button>
+          <button class="option-btn" data-category="topping" data-name="햄" data-price="1000">햄<br><span>+1,000원</span></button>
+          <button class="option-btn" data-category="topping" data-name="체다치즈" data-price="800">체다치즈<br><span>+800원</span></button>
+          <button class="option-btn" data-category="topping" data-name="베이컨" data-price="1500">베이컨<br><span>+1,500원</span></button>
+          <button class="option-btn" data-category="topping" data-name="아보카도" data-price="1800">아보카도<br><span>+1,800원</span></button>
+          <button class="option-btn" data-category="topping" data-name="양상추" data-price="500">양상추<br><span>+500원</span></button>
+        </div>
+      </div>
+
+      <div class="category-box">
+        <h2>3. 소스 선택 <span class="badge">다중 선택</span></h2>
+        <div class="option-grid" id="sauce-options">
+          <button class="option-btn" data-category="sauce" data-name="스위트칠리" data-price="300">스위트칠리<br><span>+300원</span></button>
+          <button class="option-btn" data-category="sauce" data-name="갈릭마요" data-price="300">갈릭마요<br><span>+300원</span></button>
+          <button class="option-btn" data-category="sauce" data-name="연유" data-price="300">연유<br><span>+300원</span></button>
+        </div>
+      </div>
+
+      <div class="current-summary">
+        <p id="current-selection-text">선택한 재료: 없음</p>
+        <div class="summary-bottom">
+          <strong id="current-price">0원</strong>
+          <button id="add-to-cart-btn" class="primary-btn">장바구니 담기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오른쪽: 장바구니 영역 -->
+    <aside class="cart-area">
+      <h2>🛒 장바구니</h2>
+      <div id="cart-empty-msg" class="empty-state">
+        아직 담긴 토스트가 없습니다.<br>왼쪽에서 재료를 선택해 주세요!
+      </div>
+      <ul id="cart-list" class="cart-list"></ul>
+
+      <div class="cart-footer">
+        <div class="total-row">
+          <span>총 결제 금액</span>
+          <strong id="cart-total-price">0원</strong>
+        </div>
+        <button id="checkout-btn" class="checkout-btn">주문 완료하기</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 2. 판매 통계 화면 (Chart.js) -->
+  <section id="stats-section" class="container hidden">
+    <div class="stats-card">
+      <h2>📊 인기 토핑 판매 통계</h2>
+      <div class="stats-summary">
+        <div class="stat-box">
+          <span>총 주문 건수</span>
+          <strong id="stat-total-orders">0건</strong>
+        </div>
+        <div class="stat-box">
+          <span>총 누적 매출</span>
+          <strong id="stat-total-revenue">0원</strong>
+        </div>
+      </div>
+      <div id="chart-empty-msg" class="empty-state hidden">
+        아직 완료된 주문 내역이 없어 통계를 표시할 수 없습니다.
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="toppingChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- 주문 완료 모달 (상태 안내: 처리 완료) -->
+  <div id="order-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>✅ 주문이 완료되었습니다!</h2>
+      <p id="modal-order-info"></p>
+      <button id="close-modal-btn" class="primary-btn">확인</button>
+    </div>
+  </div>
+
+  <!-- 스크립트 연결: jQuery -> Chart.js -> 내 JS -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
